@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>SA Global Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #eef2ef;
+    --surface: #ffffff;
+    --surface-2: #f4f7f4;
+    --ink: #16211c;
+    --ink-2: #48584f;
+    --ink-3: #71827a;
+    --line: #dde5de;
+    --brand: #0a5c46;
+    --brand-deep: #073f30;
+    --brand-soft: #e3f0ea;
+    --accent: #d98a1f;
+    --user-bubble: #0a5c46;
+    --user-ink: #ffffff;
+    --bot-bubble: #f1f5f2;
+    --chip-bg: #ffffff;
+    --chip-line: #c9d8cd;
+    --wa: #1faa55;
+    --shadow: 0 18px 44px rgba(10, 46, 34, .12), 0 3px 10px rgba(10, 46, 34, .07);
+    --radius: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c130f;
+      --surface: #141d17;
+      --surface-2: #1a251e;
+      --ink: #e9f1eb;
+      --ink-2: #b3c2b8;
+      --ink-3: #82958a;
+      --line: #27352c;
+      --brand: #2fbf94;
+      --brand-deep: #0d2b21;
+      --brand-soft: #173529;
+      --accent: #eaa63f;
+      --user-bubble: #0f7a5c;
+      --user-ink: #ffffff;
+      --bot-bubble: #1e2a22;
+      --chip-bg: #18231c;
+      --chip-line: #31453a;
+      --wa: #25c05e;
+      --shadow: 0 18px 44px rgba(0, 0, 0, .45), 0 3px 10px rgba(0, 0, 0, .3);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  button, input { font: inherit; }
+  button, [role="button"], summary { min-height: 2.25rem; }
+  a { color: var(--brand); }
+
+  .page { max-width: 1180px; margin: 0 auto; padding: 28px 20px 40px; }
+
+  /* ---------- Intro ---------- */
+  .intro { max-width: 720px; margin-bottom: 26px; }
+  .intro .brandline {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--brand); margin: 0 0 10px;
+  }
+  .intro .brandline::after { content: ""; flex: 0 0 44px; height: 2px; background: var(--accent); border-radius: 2px; }
+  .intro h1 {
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 600; font-size: clamp(30px, 4.6vw, 42px); line-height: 1.12;
+    margin: 0 0 10px; letter-spacing: -.01em;
+  }
+  .intro p { margin: 0; color: var(--ink-2); font-size: 16.5px; max-width: 60ch; }
+  .intro p strong { color: var(--ink); }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .85fr); gap: 22px; align-items: start; }
+  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+
+  /* ---------- Chat card ---------- */
+  .chat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .chat-head {
+    background: linear-gradient(135deg, var(--brand-deep), var(--brand) 130%);
+    color: #fff; padding: 16px 18px;
+    display: flex; align-items: center; gap: 13px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .chat-head { background: linear-gradient(135deg, #0a241c, #14503c 130%); }
+  }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 12px; flex: 0 0 auto;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 16px; letter-spacing: .04em;
+  }
+  .chat-head .who { min-width: 0; }
+  .chat-head h2 { margin: 0; font-size: 17.5px; font-weight: 800; line-height: 1.2; }
+  .chat-head .status { margin: 2px 0 0; font-size: 13px; opacity: .88; display: flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.25); flex: 0 0 auto; }
+  .chat-head .wa-link {
+    margin-left: auto; flex: 0 0 auto;
+    color: #fff; text-decoration: none; font-size: 13.5px; font-weight: 700;
+    border: 1px solid rgba(255,255,255,.4); border-radius: 999px;
+    padding: 8px 14px; display: inline-flex; align-items: center; gap: 7px;
+    min-height: 2.25rem;
+  }
+  .chat-head .wa-link:hover { background: rgba(255,255,255,.12); }
+  .chat-head .wa-link svg { width: 15px; height: 15px; fill: currentColor; }
+  @media (max-width: 480px) { .chat-head .wa-link span { display: none; } .chat-head .wa-link { padding: 8px 11px; } }
+
+  .msgs {
+    height: 430px; overflow-y: auto; padding: 18px 16px 8px;
+    display: flex; flex-direction: column; gap: 12px;
+    scroll-behavior: smooth;
+  }
+  @media (max-width: 880px) { .msgs { height: 52vh; min-height: 340px; } }
+  .row { display: flex; }
+  .row.user { justify-content: flex-end; }
+  .bubble {
+    max-width: 86%; padding: 11px 14px; font-size: 15px; line-height: 1.55;
+    border-radius: 16px; white-space: pre-wrap; overflow-wrap: break-word;
+  }
+  .row.user .bubble { background: var(--user-bubble); color: var(--user-ink); border-bottom-right-radius: 5px; }
+  .row.bot .bubble { background: var(--bot-bubble); color: var(--ink); border-bottom-left-radius: 5px; }
+  .bubble .src {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--ink-3);
+  }
+  .bubble .src svg { width: 13px; height: 13px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; }
+  .bubble .src a { color: var(--brand); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+  .bubble .src a:hover { text-decoration: underline; }
+  .bubble .wa-btn {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 12px;
+    background: var(--wa); color: #fff; text-decoration: none; font-weight: 800; font-size: 14px;
+    padding: 10px 16px; border-radius: 999px; min-height: 2.5rem;
+  }
+  .bubble .wa-btn svg { width: 17px; height: 17px; fill: currentColor; }
+  .bubble .wa-btn:hover { filter: brightness(1.07); }
+
+  /* typing indicator */
+  .typing { display: inline-flex; gap: 5px; align-items: center; padding: 14px 16px; }
+  .typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); animation: blink 1.1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .18s; }
+  .typing i:nth-child(3) { animation-delay: .36s; }
+  @keyframes blink { 0%, 70%, 100% { opacity: .25; transform: translateY(0); } 35% { opacity: 1; transform: translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { .typing i { animation: none; opacity: .6; } .msgs { scroll-behavior: auto; } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 4px; }
+  .chips .chip-label { width: 100%; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .chip {
+    background: var(--chip-bg); color: var(--brand); border: 1px solid var(--chip-line);
+    border-radius: 999px; padding: 8px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    text-align: left;
+  }
+  .chip:hover { background: var(--brand-soft); border-color: var(--brand); }
+
+  .inputrow { display: flex; gap: 9px; padding: 14px 16px 16px; }
+  .inputrow input {
+    flex: 1; min-width: 0; border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 11px 14px; font-size: 15.5px; background: var(--surface-2); color: var(--ink);
+    min-height: 2.75rem;
+  }
+  .inputrow input:focus { outline: none; border-color: var(--brand); background: var(--surface); }
+  .inputrow input::placeholder { color: var(--ink-3); }
+  .send {
+    background: var(--brand); color: #fff; border: none; border-radius: 12px;
+    padding: 0 20px; font-size: 15px; font-weight: 800; cursor: pointer; min-height: 2.75rem;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .send:hover { filter: brightness(1.1); }
+  .send svg { width: 16px; height: 16px; fill: currentColor; }
+  .send:disabled { opacity: .55; cursor: default; }
+
+  /* ---------- Browse panel ---------- */
+  .browse {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  @media (min-width: 881px) { .browse { position: sticky; top: 20px; } }
+  .browse-head { padding: 18px 20px 6px; }
+  .browse-head h2 { margin: 0; font-size: 19px; font-weight: 800; }
+  .browse-head p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
+  .browse-body { padding: 6px 12px 14px; max-height: 640px; overflow-y: auto; }
+  @media (max-width: 880px) { .browse-body { max-height: none; } }
+  .cat { margin-top: 14px; }
+  .cat h3 {
+    margin: 0 8px 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-3);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .cat h3 .count {
+    background: var(--brand-soft); color: var(--brand); border-radius: 999px;
+    padding: 1px 9px; font-size: 11.5px; letter-spacing: 0;
+  }
+  .q-btn {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    background: transparent; border: none; border-radius: 10px; cursor: pointer;
+    padding: 10px 10px; font-size: 14.5px; font-weight: 600; color: var(--ink); text-align: left;
+    min-height: 2.75rem;
+  }
+  .q-btn:hover { background: var(--brand-soft); }
+  .q-btn .arr { margin-left: auto; color: var(--brand); font-weight: 800; flex: 0 0 auto; }
+
+  footer {
+    margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center;
+    font-size: 14px; color: var(--ink-2);
+  }
+  footer .fbrand { font-weight: 800; color: var(--ink); }
+  footer a { font-weight: 700; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <section class="intro">
+    <p class="brandline">SA Global Enterprises</p>
+    <h1>Questions? Ask our assistant.</h1>
+    <p>Get instant answers about <strong>FitLife Zone</strong>, our <strong>free online tools</strong>, and <strong>SA Global Enterprises</strong> services — Umrah packages, visa guidance, air ticketing and study-abroad advice. Every answer comes straight from our own pages, with the source linked. For anything else, we&rsquo;ll point you to our team on WhatsApp.</p>
+  </section>
+
+  <div class="layout">
+
+    <!-- Chat -->
+    <section class="chat" aria-label="Chat with SA Global Assistant">
+      <div class="chat-head">
+        <div class="avatar" aria-hidden="true">SA</div>
+        <div class="who">
+          <h2>SA Global Assistant</h2>
+          <p class="status"><span class="dot"></span>Online — answers from our own pages</p>
+        </div>
+        <a class="wa-link" href="https://wa.me/923214331638" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91A9.86 9.86 0 0 0 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.81-1.61z"/></svg>
+          <span>WhatsApp us</span>
+        </a>
+      </div>
+
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+
+      <div class="chips" id="chips">
+        <span class="chip-label">Popular questions</span>
+      </div>
+
+      <form class="inputrow" id="ask-form">
+        <input id="input" type="text" placeholder="Type your question…" autocomplete="off" aria-label="Type your question" />
+        <button class="send" id="send" type="submit">
+          Send
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- Browse all questions -->
+    <aside class="browse" aria-label="Browse all questions">
+      <div class="browse-head">
+        <h2>Browse all questions</h2>
+        <p>26 questions the assistant can answer. Tap any question to ask it.</p>
+      </div>
+      <div class="browse-body" id="browse"></div>
+    </aside>
+
+  </div>
+
+  <footer>
+    <span class="fbrand">SA Global Enterprises</span>
+    <span>FitLife Zone &middot; Free online tools &middot; Umrah, visas &amp; air ticketing</span>
+    <a href="https://wa.me/923214331638" target="_blank" rel="noopener">WhatsApp: 0321 4331638</a>
+  </footer>
+
+</div>
+
+<script type="application/json" id="faq-data">{"fallback":"I don't have that answer yet — please contact us on WhatsApp 0321 4331638 and we'll help you directly.","faqs":[{"answer":"FitLife Zone is a free fitness blog with science-backed advice on weight loss, muscle building, home workouts, nutrition, sleep and recovery. Every article is practical and easy to follow — no crash diets, no miracle claims.","category":"FitLife Zone","id":"fitlife-what","keywords":["fitlife","blog","fitness"],"question":"What is FitLife Zone?","source":"https://fitlifezoneofficial.blogspot.com/p/about-us.html"},{"answer":"Yes — all FitLife Zone articles are free to read. There is no sign-up and no payment.","category":"FitLife Zone","id":"fitlife-free","keywords":["fitlife","free","cost","read"],"question":"Is FitLife Zone free to read?","source":"https://fitlifezoneofficial.blogspot.com/"},{"answer":"FitLife Zone was started in April 2025 by Muhammad Aftab Latif, who has been training since 2016. He writes about the same practical habits he follows himself: strength training, walking, balanced eating and better sleep.","category":"FitLife Zone","id":"fitlife-author","keywords":["author","writes","founder","who","aftab"],"question":"Who writes FitLife Zone?","source":"https://fitlifezoneofficial.blogspot.com/p/about-us.html"},{"answer":"FitLife Zone covers weight loss, muscle building, home workouts, nutrition and healthy diet plans, sleep and recovery — with workout plans for beginners to advanced.","category":"FitLife Zone","id":"fitlife-topics","keywords":["topics","cover","articles","about","subjects"],"question":"What topics does FitLife Zone cover?","source":"https://fitlifezoneofficial.blogspot.com/p/about-us.html"},{"answer":"Yes — FitLife Zone covers home workouts, and its workout plans range from beginners to advanced, so you can train at home without a gym.","category":"FitLife Zone","id":"fitlife-home","keywords":["home","workout","exercise","gym"],"question":"Can I do FitLife Zone workouts at home?","source":"https://fitlifezoneofficial.blogspot.com/p/about-us.html"},{"answer":"Yes — FitLife Zone publishes nutrition articles and healthy diet plans as part of its weight-loss coverage. The content is educational only and is not medical advice.","category":"FitLife Zone","id":"fitlife-diet","keywords":["diet","nutrition","food","meal","eating"],"question":"Does FitLife Zone have diet plans?","source":"https://fitlifezoneofficial.blogspot.com/p/about-us.html"},{"answer":"No — FitLife Zone content is for educational purposes only and is not medical advice. Always consult a qualified healthcare professional before starting any diet or exercise program.","category":"FitLife Zone","id":"fitlife-medical","keywords":["medical","doctor","advice","health","safe"],"question":"Is FitLife Zone advice medical advice?","source":"https://fitlifezoneofficial.blogspot.com/p/about-us.html"},{"answer":"Yes — all of our free online tools (image compressor, PDF tools, calculators, word counter and more) are free to use. No sign-up and no payment is needed.","category":"Free Tools","id":"tools-free","keywords":["tools","free","cost","price","charge","pay"],"question":"Are your online tools free?","source":"https://freecompressimages.blogspot.com/p/free-image-compressor-compress-jpg-png.html"},{"answer":"No — the tools run in your own browser. Your images and PDFs are processed on your own device and are not uploaded to any server.","category":"Free Tools","id":"tools-privacy","keywords":["upload","privacy","files","server","safe","secure","data"],"question":"Are my files uploaded when I use your tools?","source":"https://freecompressimages.blogspot.com/p/free-image-compressor-compress-jpg-png.html"},{"answer":"Open the Free Image Compressor, upload a JPG or PNG image, choose a quality from 10 to 95 (default 80), optionally resize it, then download. One image downloads directly; two or more download as a ZIP. BMP output is supported; GIF output is not available.","category":"Free Tools","id":"tool-compressor","keywords":["compress","image","jpg","png","photo","reduce size","image compressor"],"question":"How do I compress an image?","source":"https://freecompressimages.blogspot.com/p/free-image-compressor-compress-jpg-png.html"},{"answer":"Open the Free PDF Merge & Split tool, add your PDF files to merge them into one PDF, or split a PDF into separate pages. It is free and works in your browser.","category":"Free Tools","id":"tool-pdf","keywords":["pdf","merge","split","combine"],"question":"How do I merge or split a PDF?","source":"https://freepdfmergesplit.blogspot.com/p/free-pdf-merge-split-merge-or-split-pdf.html"},{"answer":"Open the Free BMI Calculator, enter your height and weight, and it shows your BMI and its category — for example 175 cm and 70 kg gives a BMI of 22.9, which is Normal.","category":"Free Tools","id":"tool-bmi","keywords":["bmi","calculate","body mass","weight","height"],"question":"How do I calculate my BMI?","source":"https://free-bmi-age-emi-calculator.blogspot.com/p/free-bmi-age-loan-calculator-online.html"},{"answer":"Open the Free Age Calculator, enter your date of birth (day, month and year), and it shows your exact age in years, months and days.","category":"Free Tools","id":"tool-age","keywords":["age","calculate","birthday","date of birth","old"],"question":"How do I calculate my age?","source":"https://free-bmi-age-emi-calculator.blogspot.com/p/free-bmi-age-loan-calculator-online.html"},{"answer":"Open the Free Loan EMI Calculator, enter the loan amount, interest rate and number of months, and it shows your monthly EMI — for example 100,000 at 10% for 12 months gives an EMI of 8,791.59.","category":"Free Tools","id":"tool-emi","keywords":["emi","loan","interest","monthly payment","calculate"],"question":"How do I calculate a loan EMI?","source":"https://free-bmi-age-emi-calculator.blogspot.com/p/free-bmi-age-loan-calculator-online.html"},{"answer":"The Free Word Counter counts words, characters (with and without spaces), sentences and paragraphs, and shows reading and speaking time for your text.","category":"Free Tools","id":"tool-wordcounter","keywords":["word counter","words","characters","count words","sentences"],"question":"What does the Word Counter count?","source":"https://free-word-counter-online-tool.blogspot.com/p/free-word-counter-count-words.html"},{"answer":"Open the Free Image Resize & Convert tool, upload your image, set the new size (exact dimensions or keep the aspect ratio), and optionally convert it to another format such as JPEG, then download it.","category":"Free Tools","id":"tool-resize","keywords":["resize","image","dimensions","convert image","image resize"],"question":"How do I resize an image?","source":"https://free-image-resize-convert.blogspot.com/p/free-image-resize-convert-resize.html"},{"answer":"Open the Free Unit Converter, pick one of its 7 categories (such as length, weight or temperature), enter a value and it converts it — for example 100 cm = 1 m, 32 °F = 0 °C, and 1 kg = 2.204623 lb.","category":"Free Tools","id":"tool-unit","keywords":["unit converter","convert","units","cm","celsius","fahrenheit","kg"],"question":"How do I convert units?","source":"https://free-unit-converter-online.blogspot.com/p/free-unit-converter-convert-length.html"},{"answer":"Open the Free QR & Barcode Generator, type your link or text for a QR code, or a number for a CODE128 barcode, and download it as a PNG image.","category":"Free Tools","id":"tool-qr","keywords":["qr code","barcode","qr","code128","scan"],"question":"How do I create a QR code or barcode?","source":"https://free-qr-barcode-generator.blogspot.com/p/free-qr-code-barcode-generator-create.html"},{"answer":"Open the Free Colour Palette Generator, pick a base colour and a style (such as Analogous, Complementary or Triadic), and click any swatch to copy its hex code.","category":"Free Tools","id":"tool-palette","keywords":["colour palette","color palette","palette","colours","colors","hex"],"question":"How do I create a colour palette?","source":"https://free-colour-palette-generator.blogspot.com/p/free-colour-palette-generator-create.html"},{"answer":"Open the Free Typing Test, press Start Test and type the passage for 60 seconds. It shows your live WPM and accuracy as you type.","category":"Free Tools","id":"tool-typing","keywords":["typing test","typing","wpm","speed","accuracy"],"question":"How does the Typing Test work?","source":"https://free-typing-test-online1.blogspot.com/p/free-typing-test-check-your-typing.html"},{"answer":"Open the Free Password Generator, move the slider to set the length and tick the character types you want (letters, digits, symbols). It creates a strong random password and shows its strength and entropy, and you can copy it with one click.","category":"Free Tools","id":"tool-password","keywords":["password generator","password","strong password","random password"],"question":"How do I create a strong password?","source":"https://free-password-generator-app.blogspot.com/p/free-password-generator-create-strong.html"},{"answer":"Open the Free JSON Formatter, paste your JSON and click Format / Beautify. Valid JSON is shown pretty-printed, and invalid JSON gets an error message with the approximate line and column.","category":"Free Tools","id":"tool-json","keywords":["json formatter","json","format json","validate json","beautify"],"question":"How do I format JSON?","source":"https://free-json-formatter-online.blogspot.com/p/free-json-formatter-format-validate.html"},{"answer":"SA Global Enterprises offers Umrah packages, visa guidance, air ticketing, and jobs and study-abroad guidance. It serves clients worldwide.","category":"SA Global Enterprises","id":"sa-services","keywords":["sa global","services","travel","agency","what do you do"],"question":"What services does SA Global Enterprises offer?","source":"https://wa.me/923214331638"},{"answer":"You can contact SA Global Enterprises on WhatsApp at 0321 4331638.","category":"SA Global Enterprises","id":"sa-contact","keywords":["contact","whatsapp","phone","call","number","reach"],"question":"How can I contact SA Global Enterprises?","source":"https://wa.me/923214331638"},{"answer":"Yes — Umrah packages are one of SA Global Enterprises' services. For current packages and prices, please contact us on WhatsApp at 0321 4331638.","category":"SA Global Enterprises","id":"sa-umrah","keywords":["umrah","package","pilgrimage","makkah","madina","cost","price"],"question":"Does SA Global arrange Umrah packages?","source":"https://wa.me/923214331638"},{"answer":"Yes — SA Global Enterprises provides visa guidance and appointment help. For details about your case, please contact us on WhatsApp at 0321 4331638.","category":"SA Global Enterprises","id":"sa-visa","keywords":["visa","appointment","embassy","cost","price"],"question":"Does SA Global help with visas?","source":"https://wa.me/923214331638"}],"notes":"Every answer comes only from the owner's own live content (FitLife Zone blog, free tool blogs, SA Global services). No prices, policies or facts are invented. Anything not covered here must get the fallback reply, never a guessed answer.","owner":"SA Global Enterprises / Muhammad Aftab Latif","updated":"2026-12-02","version":"1.0"}</script>
+
+<script>
+/* FAQ matcher — identical matching behaviour to the tested source widget. */
+function normalize(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+function wordMatches(word, kw) {
+  if (word === kw) return true;
+  // plural-style match: word starts with keyword, at most 2 extra chars
+  // (packages -> package) but not agency -> age (3 extra chars).
+  if (kw.length >= 3 && word.indexOf(kw) === 0 && (word.length - kw.length) <= 2) return true;
+  return false;
+}
+function matchFAQ(input, faqs) {
+  var text = normalize(input);
+  if (!text) return null;
+  var words = text.split(" ");
+  var best = null, bestScore = 0;
+  for (var i = 0; i < faqs.length; i++) {
+    var f = faqs[i], score = 0;
+    for (var k = 0; k < f.keywords.length; k++) {
+      var kw = normalize(f.keywords[k]);
+      if (!kw) continue;
+      if (kw.indexOf(" ") !== -1) {
+        if (text.indexOf(kw) !== -1) score += 3;          // multi-word phrase
+      } else {
+        for (var w = 0; w < words.length; w++) {
+          if (wordMatches(words[w], kw)) { score += 2; break; }  // keyword word
+        }
+      }
+    }
+    var qwords = normalize(f.question).split(" ");
+    var overlap = 0;
+    for (var w2 = 0; w2 < words.length; w2++) {
+      if (words[w2].length > 2 && qwords.indexOf(words[w2]) !== -1) overlap++;
+    }
+    score += Math.min(overlap, 2);
+    if (score > bestScore) { bestScore = score; best = f; }
+  }
+  if (best && bestScore >= 3) return { faq: best, score: bestScore };
+  return null;
+}
+function answerFor(input, data) {
+  var hit = matchFAQ(input, data.faqs || []);
+  if (hit) return { text: hit.faq.answer, source: hit.faq.source, id: hit.faq.id, score: hit.score };
+  return { text: data.fallback, source: "https://wa.me/923214331638", id: null, score: 0 };
+}
+
+/* Page wiring. */
+(function () {
+  var data = JSON.parse(document.getElementById("faq-data").textContent);
+  var msgsEl = document.getElementById("msgs");
+  var inputEl = document.getElementById("input");
+  var sendBtn = document.getElementById("send");
+  var chipsEl = document.getElementById("chips");
+  var browseEl = document.getElementById("browse");
+  var WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91A9.86 9.86 0 0 0 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 8.24 8.25c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.81-1.61z"/></svg>';
+  var LINK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 10a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  var busy = false;
+  var queue = [];
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function scrollDown() { msgsEl.scrollTop = msgsEl.scrollHeight; }
+  function sourceLabel(url) {
+    if (url.indexOf("wa.me") !== -1) return "WhatsApp — 0321 4331638";
+    try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return url; }
+  }
+  function addMsg(text, who, source, isFallback) {
+    var row = document.createElement("div");
+    row.className = "row " + who;
+    var b = document.createElement("div");
+    b.className = "bubble";
+    var body = document.createElement("span");
+    body.textContent = text;
+    b.appendChild(body);
+    if (who === "bot" && source) {
+      var s = document.createElement("span");
+      s.className = "src";
+      s.innerHTML = LINK_SVG + "<span>Source:</span> ";
+      var a = document.createElement("a");
+      a.href = source; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = sourceLabel(source);
+      a.title = source;
+      s.appendChild(a);
+      b.appendChild(s);
+      if (isFallback) {
+        var wa = document.createElement("a");
+        wa.className = "wa-btn";
+        wa.href = "https://wa.me/923214331638";
+        wa.target = "_blank"; wa.rel = "noopener";
+        wa.innerHTML = WA_SVG + "Chat on WhatsApp";
+        b.appendChild(wa);
+      }
+    }
+    row.appendChild(b);
+    msgsEl.appendChild(row);
+    scrollDown();
+    return row;
+  }
+  function showTyping() {
+    var row = document.createElement("div");
+    row.className = "row bot";
+    row.id = "typing-row";
+    var b = document.createElement("div");
+    b.className = "bubble typing";
+    b.setAttribute("aria-label", "Assistant is typing");
+    b.innerHTML = "<i></i><i></i><i></i>";
+    row.appendChild(b);
+    msgsEl.appendChild(row);
+    scrollDown();
+  }
+  function hideTyping() {
+    var t = document.getElementById("typing-row");
+    if (t) t.parentNode.removeChild(t);
+  }
+  function ask(q) {
+    q = (q || "").trim();
+    if (!q) return;
+    if (busy) { queue.push(q); return; }  // never drop a question — answer it next
+    busy = true;
+    sendBtn.disabled = true;
+    addMsg(q, "user");
+    showTyping();
+    var r = answerFor(q, data);
+    setTimeout(function () {
+      hideTyping();
+      addMsg(r.text, "bot", r.source, r.id === null);
+      busy = false;
+      sendBtn.disabled = false;
+      if (queue.length) ask(queue.shift());
+    }, 650 + Math.random() * 450);
+  }
+
+  /* Greeting */
+  addMsg("Hello! Ask me about FitLife Zone, our free online tools, or SA Global Enterprises services — or browse the questions on this page and tap one.", "bot");
+
+  /* Quick-question chips */
+  var suggestions = [
+    "Are the tools free?",
+    "How do I compress an image?",
+    "Does SA Global arrange Umrah packages?",
+    "What is FitLife Zone?"
+  ];
+  suggestions.forEach(function (q) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = q;
+    b.addEventListener("click", function () { ask(q); });
+    chipsEl.appendChild(b);
+  });
+
+  /* Browsable list of all questions, grouped by category */
+  var order = ["FitLife Zone", "Free Tools", "SA Global Enterprises"];
+  var groups = {};
+  data.faqs.forEach(function (f) {
+    if (!groups[f.category]) groups[f.category] = [];
+    groups[f.category].push(f);
+  });
+  order.forEach(function (cat) {
+    var list = groups[cat];
+    if (!list) return;
+    var wrap = document.createElement("div");
+    wrap.className = "cat";
+    var h = document.createElement("h3");
+    h.innerHTML = esc(cat) + ' <span class="count">' + list.length + "</span>";
+    wrap.appendChild(h);
+    list.forEach(function (f) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "q-btn";
+      btn.innerHTML = "<span>" + esc(f.question) + '</span><span class="arr" aria-hidden="true">&rarr;</span>';
+      btn.addEventListener("click", function () {
+        ask(f.question);
+        if (window.innerWidth <= 880) {
+          document.querySelector(".chat").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+      wrap.appendChild(btn);
+    });
+    browseEl.appendChild(wrap);
+  });
+
+  /* Input handling */
+  document.getElementById("ask-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = inputEl.value;
+    inputEl.value = "";
+    ask(q);
+  });
+})();
+</script>
+</body>
+</html>
